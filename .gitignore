@@ -1,0 +1,11 @@
+# Comando para crear el archivo (solo si no existe)
+# touch .gitignore
+
+# Luego, en tu terminal (o edita el archivo directamente en VS Code)
+cat <<EOT > .gitignore
+# Entorno Virtual
+venv/
+# Carpetas de caché de Python
+__pycache__/
+*.pyc
+EOT
