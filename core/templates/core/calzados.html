@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Calzados - StepBack{% endblock %}
+
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">{{ titulo_pagina }}</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Principal</a></li>
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'calzados' %}">Calzados</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">{{ titulo_pagina }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container-xxl py-5">
+    <div class="container">
+        
+        <div class="row g-5">
+            
+            <div class="col-lg-3 wow fadeInUp" data-wow-delay="0.1s">
+                <h4 class="text-uppercase mb-4">Filtrar Productos</h4>
+                
+                <form method="GET" action="{% url 'calzados' %}"> 
+                    
+                    <div class="card bg-secondary text-light border-dark mb-4">
+                        <div class="card-header bg-dark text-primary">Marcas</div>
+                        <div class="card-body">
+                            {% for marca in marcas %}
+                            <div class="form-check mb-1">
+                                <input class="form-check-input" type="checkbox" name="marca" value="{{ marca.id }}" 
+                                       id="marca-{{ marca.id }}" 
+                                       {% if marca.id|stringformat:"s" in marcas_seleccionadas %}checked{% endif %}>
+                                <label class="form-check-label" for="marca-{{ marca.id }}">
+                                    {{ marca.nombre }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-secondary text-light border-dark mb-4">
+                        <div class="card-header bg-dark text-primary">Categorías</div>
+                        <div class="card-body">
+                            {% for categoria in categorias %}
+                            <div class="form-check mb-1">
+                                <input class="form-check-input" type="checkbox" name="categoria" value="{{ categoria.id }}" 
+                                       id="cat-{{ categoria.id }}" 
+                                       {% if categoria.id|stringformat:"s" in categorias_seleccionadas %}checked{% endif %}>
+                                <label class="form-check-label" for="cat-{{ categoria.id }}">
+                                    {{ categoria.nombre }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-secondary text-light border-dark mb-4">
+                        <div class="card-header bg-dark text-primary">Rango de Precio</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="precio_min" class="form-label">Mínimo ($):</label>
+                                <input type="number" class="form-control bg-dark text-light" id="precio_min" name="precio_min" placeholder="Ej: 10000" 
+                                       value="{{ precio_min_seleccionado }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="precio_max" class="form-label">Máximo ($):</label>
+                                <input type="number" class="form-control bg-dark text-light" id="precio_max" name="precio_max" placeholder="Ej: 50000" 
+                                       value="{{ precio_max_seleccionado }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-filter mr-1"></i> Aplicar Filtros
+                    </button>
+                    <a href="{% url 'calzados' %}" class="btn btn-outline-light w-100">
+                        <i class="fas fa-sync-alt mr-1"></i> Limpiar Filtros
+                    </a>
+                    
+                </form>
+            </div>
+            
+            <div class="col-lg-9">
+                <h4 class="mb-4">{{ productos|length }} Producto{{ productos|length|pluralize }} encontrado{{ productos|length|pluralize:"s" }}</h4>
+                
+                <div class="row g-4">
+                    {% for p in productos %}
+                    <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                        <div class="card h-100 bg-secondary text-light border-dark">
+                            
+                            {% if p.imagen %}
+                                <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}" style="height: 300px; object-fit: cover;">
+                            {% else %}
+                                <img src="{% static 'core/img/Stepback_logo.png' %}" class="card-img-top" alt="Stepback" style="height: 300px; object-fit: contain; background-color: #333;">
+                            {% endif %}
+                            
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title text-uppercase text-primary">{{ p.nombre }}</h5>
+                                <p class="card-text mb-1"><small><strong>Marca:</strong> {{ p.marca.nombre }}</small></p>
+                                <p class="card-text mb-3"><small><strong>Género:</strong> {{ p.get_genero_display }}</small></p>
+                                
+                                <h4 class="card-text text-primary mb-3">${{ p.precio | floatformat:0 | intcomma }}</h4>
+                                
+                                <div class="mt-auto text-center">
+                                    <a class="btn btn-primary" href="{% url 'product_detail' p.id %}">Ver Detalles</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <div class="col-12 text-center">
+                            <h3 class="text-muted">No se encontraron productos que coincidan con el filtro.</h3>
+                            <p class="text-muted">Intenta limpiar los filtros o revisa nuestro catálogo completo.</p>
+                            <a href="{% url 'calzados' %}" class="btn btn-primary mt-3">Ver Todo</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Listado de Marcas - StepBack Admin{% endblock %}
+
+{% block contenido %}
+    
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-tags mr-2"></i> Gestión de Marcas</h2>
+        <a href="{% url 'marca_create' %}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Añadir Nueva Marca</a>
+    </div>
+    
+    <hr class="bg-secondary">
+
+    <div class="card bg-secondary shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                
+                <table id="marcaTable" class="table table-dark table-striped table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Logo</th>
+                            <th>Nombre</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in marcas %}
+                        <tr>
+                            <td>{{ m.id }}</td>
+                            <td>
+                                {% if m.logo %}
+                                    <img src="{{ m.logo.url }}" alt="Logo {{ m.nombre }}" style="width: 50px; height: 50px; object-fit: contain; border-radius: 5px;">
+                                {% else %}
+                                    <small>Sin logo</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ m.nombre }}</td>
+                            <td class="text-center">
+                                <a href="{% url 'marca_update' m.id %}" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-pencil-alt"></i>
+                                </a>
+                                <a href="{% url 'marca_delete' m.id %}" class="btn btn-danger btn-sm" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No hay marcas registradas aún.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Activamos DataTables para búsqueda y ordenamiento
+    $(document).ready(function () {
+        $('#marcaTable').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+            },
+            "columnDefs": [
+                { "orderable": false, "targets": [1, 3] } // Col 1 (Logo) y 3 (Acciones) no se ordenan
+            ]
+        });
+    });
+</script>
+{% endblock %}

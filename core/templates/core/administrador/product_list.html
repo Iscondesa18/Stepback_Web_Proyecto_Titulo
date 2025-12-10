@@ -1,0 +1,101 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+{% load humanize %} 
+
+{% block title %}Listado de Productos - StepBack Admin{% endblock %}
+
+{% block contenido %}
+    
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-shoe-prints mr-2"></i> Listado de Productos</h2>
+        <a href="{% url 'product_create' %}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Añadir Nuevo Producto</a>
+    </div>
+    
+    <hr class="bg-secondary">
+
+    <div class="card bg-secondary shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                
+                <table id="productTable" class="table table-dark table-striped table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Marca</th>
+                            <th>Precio</th> <th>Stock</th>
+                            <th>Género</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>
+                                {% if p.imagen %}
+                                    <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                {% else %}
+                                    <small>Sin imagen</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.nombre }}</td>
+                            <td>{{ p.marca.nombre }}</td>
+                            <td>${{ p.precio | floatformat:0 | intcomma }}</td>
+                            <td>{{ p.stock }}</td>
+                            <td>{{ p.get_genero_display }}</td>
+                            <td>
+                                {% if p.is_active %}
+                                    <span class="badge badge-success">Activo</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'product_update' p.id %}" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-pencil-alt"></i>
+                                </a>
+                                <a href="{% url 'product_delete' p.id %}" class="btn btn-danger btn-sm" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center">No hay productos registrados aún.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // --- NUEVO PLUGIN DE ORDENAMIENTO (v3) ---
+    // Este "traductor" extrae SOLAMENTE los dígitos e ignora todo lo demás.
+    jQuery.fn.dataTable.ext.type.order['currency-clp-pre'] = function ( data ) {
+        var num = String(data).match(/\d/g); // Encuentra todos los dígitos (ej: '1', '2', '0', '0', '0', '0')
+        if (!num) { return 0; } // Si no hay números, devuelve 0
+        num = num.join(''); // Los une (ej: '120000')
+        return parseInt( num, 10 ); // Lo convierte a número
+    };
+
+    $(document).ready(function () {
+        $('#productTable').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+            },
+            "columnDefs": [
+                { "orderable": false, "targets": [1, 8] }, // Col 1 (Imagen) y 8 (Acciones)
+                { "type": "currency-clp", "targets": 4 } // Col 4 (Precio)
+            ]
+        });
+    });
+</script>
+{% endblock %}

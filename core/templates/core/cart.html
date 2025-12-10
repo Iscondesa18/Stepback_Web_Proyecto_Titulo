@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">Carrito de Compras</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Principal</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">Carrito</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container-xxl py-5">
+    <div class="container">
+        
+        {% if items_del_carrito %}
+        <div class="row">
+            <div class="col-lg-8 wow fadeInUp" data-wow-delay="0.1s">
+                <div class="table-responsive">
+                    <table class="table text-light">
+                        <thead>
+                            <tr class="text-uppercase">
+                                <th scope="col">Producto</th>
+                                <th scope="col">Precio</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col">Quitar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items_del_carrito %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;" class="me-3">
+                                        <strong>{{ item.producto.nombre }}</strong>
+                                    </div>
+                                </td>
+                                <td>${{ item.producto.precio | floatformat:0 | intcomma}}</td>
+                                <td>
+                                    <form action="{% url 'update_cart' item.producto.id %}" method="POST" class="d-flex">
+                                        {% csrf_token %}
+                                        <input type="number" class="form-control bg-dark text-light" 
+                                               name="cantidad" 
+                                               value="{{ item.cantidad }}" 
+                                               min="0" 
+                                               max="{{ item.producto.stock }}" 
+                                               style="width: 70px;">
+                                        
+                                        <button type="submit" class="btn btn-primary btn-sm ms-2" title="Actualizar">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>${{ item.subtotal | floatformat:0  | intcomma }}</td>
+                                <td>
+                                    <a href="{% url 'remove_from_cart' item.producto.id %}" class="btn btn-sm btn-danger"><i class="fas fa-times"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4 wow fadeInUp" data-wow-delay="0.3s">
+                <div class="card bg-secondary text-light border-dark">
+                    <div class="card-header">
+                        <h4 class="card-title text-primary text-uppercase mb-0">Resumen del Pedido</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h6 class="text-uppercase">Total</h6>
+                            <h6 class="text-primary">${{ total_carrito | floatformat:0  | intcomma }}</h6>
+                        </div>
+                        <p>El envío se calculará en la página de pago.</p>
+                        <a href="{% url 'checkout' %}" class="btn btn-primary btn-block w-100">Proceder al Pago (Checkout)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="row">
+            <div class="col-12 text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h2 class="text-uppercase">Tu carrito está vacío</h2>
+                <p class="text-muted">Aún no has añadido ningún producto.</p>
+                <a href="{% url 'calzados' %}" class="btn btn-primary mt-3">Ir a la Tienda</a>
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

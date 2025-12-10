@@ -1,0 +1,175 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn bg-dark" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">Mi Perfil</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Inicio</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">Perfil</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row g-5">
+
+            <div class="col-lg-4">
+                <div class="card mb-4 wow fadeInUp bg-secondary text-light" data-wow-delay="0.1s">
+                    <div class="card-body text-center">
+                        <h5 class="my-3 text-light">
+                            <i class="fas fa-user-circle me-2"></i>
+                            {% if user.first_name %}
+                            {{ user.first_name | title }} {{ user.last_name | title }}
+                            {% else %}
+                            {{ user.username | title }}
+                            {% endif %}
+                        </h5>
+                        <p class="text-muted mb-1">{{ user.email }}</p>
+                    </div>
+                </div>
+
+                <div class="card wow fadeInUp bg-secondary" data-wow-delay="0.2s">
+                    <div class="card-body p-0">
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist"
+                            aria-orientation="vertical">
+                            <button class="nav-link active text-start text-light bg-dark" id="v-pills-perfil-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-perfil" type="button" role="tab" aria-controls="v-pills-perfil"
+                                aria-selected="true">
+                                <i class="fas fa-user me-2"></i>Información Personal
+                            </button>
+                            <button class="nav-link text-start text-light" id="v-pills-seguridad-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-seguridad" type="button" role="tab"
+                                aria-controls="v-pills-seguridad" aria-selected="false">
+                                <i class="fas fa-lock me-2"></i>Seguridad
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-8">
+                <div class="tab-content" id="v-pills-tabContent">
+
+                    <div class="tab-pane fade show active" id="v-pills-perfil" role="tabpanel"
+                        aria-labelledby="v-pills-perfil-tab">
+                        <div class="card wow fadeInUp bg-secondary text-light" data-wow-delay="0.3s">
+                            <div class="card-body">
+                                <h5 class="card-title mb-4 text-primary">Detalles de tu Perfil</h5>
+
+                                <form method="POST" action="{% url 'perfil' %}">
+                                    {% csrf_token %}
+
+                                    <h6 class="text-muted mb-3">Datos de tu Cuenta</h6>
+
+                                    <div class="row mb-3">
+                                        <label for="username" class="col-sm-3 col-form-label">Usuario</label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control bg-dark text-light" id="username"
+                                                value="{{ user.username }}" readonly disabled>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <label for="{{ form.email.id_for_label }}" class="col-sm-3 col-form-label">Email</label>
+                                        <div class="col-sm-9">
+                                            {{ form.email }}
+                                            {% for error in form.email.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <hr class="bg-dark">
+                                    <h6 class="text-muted mb-3">Datos Personales (Perfil)</h6>
+
+                                    <div class="row mb-3">
+                                        <label for="{{ form.first_name.id_for_label }}" class="col-sm-3 col-form-label">Nombre</label>
+                                        <div class="col-sm-9">
+                                            {{ form.first_name }}
+                                            {% for error in form.first_name.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <label for="{{ form.last_name.id_for_label }}" class="col-sm-3 col-form-label">Apellido</label>
+                                        <div class="col-sm-9">
+                                            {{ form.last_name }}
+                                            {% for error in form.last_name.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <label for="{{ form.rut.id_for_label }}" class="col-sm-3 col-form-label">RUT</label>
+                                        <div class="col-sm-9">
+                                            {{ form.rut }}
+                                            {% for error in form.rut.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <label for="{{ form.direccion.id_for_label }}" class="col-sm-3 col-form-label">Dirección</label>
+                                        <div class="col-sm-9">
+                                            {{ form.direccion }}
+                                            {% for error in form.direccion.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <label for="{{ form.telefono.id_for_label }}" class="col-sm-3 col-form-label">Teléfono</label>
+                                        <div class="col-sm-9">
+                                            {{ form.telefono }}
+                                            {% for error in form.telefono.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary mt-3">
+                                        <i class="fas fa-save mr-1"></i> Guardar Cambios
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="tab-pane fade" id="v-pills-seguridad" role="tabpanel"
+                        aria-labelledby="v-pills-seguridad-tab">
+                        <div class="card wow fadeInUp bg-secondary text-light" data-wow-delay="0.3s">
+                            <div class="card-body">
+                                <h5 class="card-title mb-4 text-primary">Cambiar Contraseña</h5>
+                                <form>
+                                    <div class="row mb-3">
+                                        <label for="passActual" class="col-sm-4 col-form-label">Contraseña
+                                            Actual</label>
+                                        <div class="col-sm-8">
+                                            <input type="password" class="form-control" id="passActual">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label for="passNueva" class="col-sm-4 col-form-label">Nueva Contraseña</label>
+                                        <div class="col-sm-8">
+                                            <input type="password" class="form-control" id="passNueva">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <label for="passConfirmar" class="col-sm-4 col-form-label">Confirmar
+                                            Contraseña</label>
+                                        <div class="col-sm-8">
+                                            <input type="password" class="form-control" id="passConfirmar">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Actualizar Contraseña</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

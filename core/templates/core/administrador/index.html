@@ -1,0 +1,211 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+{% load humanize %} 
+
+{% block title %}Dashboard - StepBack Admin{% endblock %}
+
+{% block contenido %}
+
+    <h2 class="mb-4"><i class="fas fa-tachometer-alt fa-fw mr-2"></i> Dashboard Principal</h2>
+    <hr class="bg-secondary">
+
+    <h4 class="mt-4 mb-3">Resumen General</h4>
+    <div class="row mb-4">
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-white bg-primary shadow h-100"> 
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Clientes Registrados</div>
+                            <div class="h5 mb-0 font-weight-bold">{{ total_clientes }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-white bg-success shadow h-100">
+                 <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Ventas Totales (CLP)</div>
+                            <div class="h5 mb-0 font-weight-bold">${{ total_ventas|floatformat:0|intcomma }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-white bg-danger shadow h-100"> 
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Productos Agotados</div>
+                            <div class="h5 mb-0 font-weight-bold">{{ productos_agotados }}</div> 
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box-open fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-white bg-warning shadow h-100">
+                 <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Pedidos Pendientes</div>
+                            <div class="h5 mb-0 font-weight-bold">{{ pedidos_pendientes }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-4 mb-3">Análisis Visual</h4>
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card bg-secondary shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Ventas por Mes</h6>
+                </div>
+                <div class="card-body">
+                     <canvas id="ventasMesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+             <div class="card bg-secondary shadow">
+                <div class="card-header py-3">
+                     <h6 class="m-0 font-weight-bold text-primary">Productos Más Vendidos</h6>
+                </div>
+                <div class="card-body">
+                     <canvas id="topProductosChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Configuración global para texto de Chart.js en modo oscuro
+    Chart.defaults.color = '#adb5bd';
+    Chart.defaults.borderColor = '#444';
+
+    // Gráfico de Ventas por Mes (Dinámico)
+    const ctxVentas = document.getElementById('ventasMesChart');
+    if (ctxVentas) {
+        new Chart(ctxVentas, {
+            type: 'line',
+            data: {
+                labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                datasets: [{
+                    label: 'Ventas CLP',
+                    data: {{ sales_data_json|safe }}, 
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: '#444' },
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return '$' + new Intl.NumberFormat('es-CL').format(value);
+                            }
+                        }
+                    },
+                    x: { grid: { color: '#444' } }
+                },
+                plugins: { 
+                    legend: { labels: { color: '#adb5bd' } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += '$' + new Intl.NumberFormat('es-CL').format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Gráfico de Productos Más Vendidos (Dinámico y Corregido)
+    const ctxProductos = document.getElementById('topProductosChart');
+    if (ctxProductos) {
+        new Chart(ctxProductos, {
+            type: 'bar',
+            data: {
+                labels: {{ top_productos_labels_json|safe }},
+                datasets: [{
+                    label: 'Unidades Vendidas',
+                    data: {{ top_productos_data_json|safe }},
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.5)',
+                        'rgba(54, 162, 235, 0.5)',
+                        'rgba(255, 206, 86, 0.5)',
+                        'rgba(75, 192, 192, 0.5)',
+                        'rgba(153, 102, 255, 0.5)' 
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { // Eje X (el de las cantidades)
+                        beginAtZero: true, 
+                        grid: { color: '#444' },
+                        ticks: {
+                            // --- ¡ESTA ES LA LÍNEA QUE LO ARREGLA! ---
+                            stepSize: 1 // Le dice al gráfico que vaya de 1 en 1
+                        }
+                    },
+                    y: { grid: { color: '#444' } }
+                },
+                 plugins: { legend: { display: false } }
+            }
+        });
+    }
+</script>
+{% endblock %}

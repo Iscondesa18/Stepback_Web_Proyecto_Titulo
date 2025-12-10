@@ -1,0 +1,116 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+{% load humanize %} 
+
+{% block title %}Listado de Pedidos - StepBack Admin{% endblock %}
+
+{% block contenido %}
+    
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-shopping-cart mr-2"></i> Gestión de Pedidos</h2>
+        
+        <a href="{% url 'exportar_ventas_excel' %}" class="btn btn-success">
+            <i class="fas fa-file-excel mr-1"></i> Exportar Ventas a Excel
+        </a>
+    </div>
+    <hr class="bg-secondary">
+
+    <div class="card bg-secondary shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                
+                <table id="orderTable" class="table table-dark table-striped table-hover" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID Pedido</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th> 
+                            <th>Estado</th>
+                            <th>Descuento Aplicado</th> 
+                            <th class="text-right">Total Final</th> 
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pedidos %}
+                        
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>{{ p.cliente.username }}</td>
+                            <td>{{ p.fecha_pedido|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if p.estado == 'PAGADO' %}
+                                    <span class="badge badge-warning">Pagado (Pendiente)</span>
+                                {% elif p.estado == 'ENVIADO' %}
+                                    <span class="badge badge-info">Enviado</span>
+                                {% elif p.estado == 'COMPLETADO' %}
+                                    <span class="badge badge-success">Completado</span>
+                                {% else %}
+                                    <span class="badge badge-danger">{{ p.estado }}</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if p.descuento_aplicado %}
+                                    <span class="badge badge-success">{{ p.descuento_aplicado.codigo }}</span>
+                                    <small class="text-success d-block">({{ p.descuento_aplicado.porcentaje_descuento }}% Dcto.)</small>
+                                {% else %}
+                                    <span class="badge badge-secondary">N/A</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-right">${{ p.total | floatformat:0 | intcomma }}</td>
+                            <td class="text-center"> 
+                                <a href="{% url 'order_detail' p.id %}" class="btn btn-info btn-sm" title="Ver Detalle">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No se han realizado pedidos aún.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Plugin para ordenar moneda CLP
+    jQuery.fn.dataTable.ext.type.order['currency-clp-pre'] = function ( data ) {
+        var num = String(data).match(/\d/g);
+        if (!num) { return 0; }
+        num = num.join('');
+        return parseInt( num, 10 );
+    };
+
+    // Plugin para ordenar fechas DD/MM/YYYY
+    jQuery.fn.dataTable.ext.type.order['date-dd-mm-yyyy-pre'] = function ( data ) {
+        var parts = data.split(' ');
+        var dateParts = parts[0].split('/');
+        return parseInt( dateParts[2] + dateParts[1] + dateParts[0], 10 );
+    };
+
+    $(document).ready(function () {
+        $('#orderTable').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+            },
+            "order": [[ 2, "desc" ]],
+            "columnDefs": [
+                // Acciones (Nueva posición 6)
+                { "orderable": false, "targets": [6] }, 
+                // Total Final (Nueva posición 5)
+                { "type": "currency-clp", "targets": [5] }, // Cambiado a [5] por si el filtro no funciona sin corchetes
+                // Fecha (Posición 2 sin cambios)
+                { "type": "date-dd-mm-yyyy", "targets": [2] }
+            ]
+        });
+    });
+</script>
+{% endblock %}

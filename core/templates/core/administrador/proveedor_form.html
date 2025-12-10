@@ -1,0 +1,44 @@
+{% extends "core/administrador/base.html" %}
+{% load static %}
+{% block title %}
+    {% if proveedor %}Editar Proveedor: {{ proveedor.nombre }}{% else %}Crear Proveedor{% endif %}
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid">
+    <h2>
+        {% if proveedor %}
+            <i class="fas fa-edit"></i> Editar Proveedor: {{ proveedor.nombre }}
+        {% else %}
+            <i class="fas fa-plus"></i> Crear Nuevo Proveedor
+        {% endif %}
+    </h2>
+    <div class="card bg-dark text-white">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn btn-success mt-3">
+                    <i class="fas fa-save"></i> Guardar Proveedor
+                </button>
+                <a href="{% url 'proveedor_list' %}" class="btn btn-secondary mt-3">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

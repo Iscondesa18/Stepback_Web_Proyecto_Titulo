@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load humanize %} 
+
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">Finalizar Compra</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Principal</a></li>
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'cart' %}">Carrito</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">Checkout</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container-xxl py-5">
+    <div class="container">
+        
+        {% if items_del_carrito %}
+        <div class="row g-5">
+            
+            <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.1s">
+                <h3 class="text-uppercase mb-4">Resumen de tu Pedido</h3>
+                
+                <div class="card bg-secondary text-light border-dark mb-4">
+                    <div class="card-header bg-dark text-primary">Productos ({{ items_del_carrito|length }} items)</div>
+                    <ul class="list-group list-group-flush">
+                        {% for item in items_del_carrito %}
+                        <li class="list-group-item bg-secondary text-light d-flex justify-content-between align-items-center">
+                            <span>{{ item.producto.nombre }} (x{{ item.cantidad }})</span>
+                            <span class="text-primary">${{ item.subtotal | floatformat:0 | intcomma }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <h3 class="text-uppercase mb-4 mt-5">Información de Envío</h3>
+                <div class="card bg-secondary text-light border-dark">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">{{ user.first_name }} {{ user.last_name }}</h5>
+                        <p class="card-text mb-1 text-light"><i class="fas fa-map-marker-alt me-2"></i> {{ user_profile.direccion }}</p>
+                        <p class="card-text mb-1 text-light"><i class="fas fa-envelope me-2"></i> {{ user.email }}</p>
+                        <p class="card-text text-light"><i class="fas fa-phone me-2"></i> {{ user_profile.telefono }}</p>
+                        <a href="{% url 'perfil' %}" class="btn btn-outline-light btn-sm">Editar Perfil</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.3s">
+                
+                <h3 class="text-uppercase mb-4">Código de Descuento</h3>
+                
+                <form method="POST" class="input-group mb-4" action="{% url 'checkout' %}">
+                    {% csrf_token %}
+                    <input type="text" class="form-control bg-dark text-light" placeholder="Ingresa tu código" name="codigo_descuento" value="{{ codigo_aplicado|default:'' }}">
+                    <button class="btn btn-primary" type="submit" name="aplicar_descuento">Aplicar</button>
+                </form>
+
+                {% if codigo_aplicado %}
+                    <div class="p-3 mb-4 rounded 
+                        {% if monto_descuento > 0 %}
+                            bg-success text-white border border-success
+                        {% else %}
+                            bg-warning text-dark border border-warning
+                        {% endif %}
+                    ">
+                        {% if monto_descuento > 0 %}
+                            <i class="fas fa-check-circle me-2"></i> Código <strong>{{ codigo_aplicado }}</strong> aplicado exitosamente.
+                        {% else %}
+                            <i class="fas fa-exclamation-triangle me-2"></i> El código <strong>{{ codigo_aplicado }}</strong> no generó un descuento. Revisa el mensaje de error.
+                        {% endif %}
+                    </div>
+                {% endif %}
+                <h3 class="text-uppercase mb-4 mt-5">Total a Pagar</h3>
+                <div class="card bg-secondary text-light border-dark">
+                    <div class="card-body">
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <h6 class="text-uppercase text-muted">Subtotal Carrito</h6>
+                            <h6>${{ total_carrito | floatformat:0 | intcomma }}</h6>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <h6 class="text-uppercase text-muted">Descuento Aplicado</h6>
+                            <h6 class="{% if monto_descuento > 0 %}text-success{% else %}text-danger{% endif %}">- ${{ monto_descuento | floatformat:0 | intcomma }}</h6>
+                        </div>
+
+                        <hr class="bg-dark">
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <h5 class="text-uppercase">Total Final</h5>
+                            <h5 class="text-success h4">${{ total_final | floatformat:0 | intcomma }}</h5>
+                        </div>
+                        
+                        <form action="{% url 'create_paypal_payment' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="final_amount" value="{{ total_final }}"> 
+                            <button type="submit" class="btn btn-warning btn-block w-100 py-3 mb-3" style="background-color: #FFC439; border-color: #FFC439;">
+                                <i class="fab fa-paypal me-2"></i> PAGAR CON PAYPAL
+                            </button>
+                        </form>
+                        <p class="small text-light text-center mb-4">Serás redirigido a PayPal para completar tu pago de forma segura.</p>
+                        
+                        <form method="POST">
+                            {% csrf_token %}
+                            <button type="submit" name="confirmar_compra" class="btn btn-primary btn-block w-100 py-3">
+                                <i class="fas fa-check-circle me-2"></i> CONFIRMAR COMPRA (SIN PAYPAL)
+                            </button>
+                        </form>
+                        
+                    </div>
+                </div>
+                </div>
+        </div>
+        {% else %}
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-uppercase">Tu carrito está vacío</h2>
+                <p class="text-muted">No puedes finalizar una compra sin productos.</p>
+                <a href="{% url 'calzados' %}" class="btn btn-primary mt-3">Ir a la Tienda</a>
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

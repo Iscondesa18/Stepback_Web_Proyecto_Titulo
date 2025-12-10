@@ -1,0 +1,44 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Eliminación de Categoría - StepBack Admin{% endblock %}
+
+{% block contenido %}
+    
+    <h2><i class="fas fa-trash-alt mr-2 text-danger"></i> Confirmar Eliminación de Categoría</h2>
+    <hr class="bg-secondary">
+
+    <div class="card bg-secondary shadow">
+        <div class="card-body">
+            <h5 class="card-title text-danger">¿Estás seguro de que quieres eliminar la categoría {{ categoria.nombre }}?</h5>
+            
+            {% with productos_asociados=categoria.producto_set.count %}
+            {% if productos_asociados > 0 %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle mr-2"></i> 
+                    **ADVERTENCIA:** Esta categoría tiene **{{ productos_asociados }} producto{{ productos_asociados|pluralize }}** asociado{{ productos_asociados|pluralize:"s" }}.
+                    <br>
+                    **¡La base de datos NO permitirá esta acción!** Debes reasignar o eliminar esos productos primero.
+                </div>
+            {% else %}
+                 <div class="alert alert-success">
+                    <i class="fas fa-check-circle mr-2"></i> 
+                    Esta categoría no tiene productos asociados. Puedes eliminarla con seguridad.
+                </div>
+            {% endif %}
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-flex justify-content-end">
+                    <a href="{% url 'categoria_list' %}" class="btn btn-outline-light mr-2">Cancelar</a>
+                    <button type="submit" class="btn btn-danger" {% if productos_asociados > 0 %}disabled{% endif %}>
+                        <i class="fas fa-trash-alt mr-1"></i> Sí, eliminar permanentemente
+                    </button>
+                </div>
+            </form>
+            
+            {% endwith %}
+        </div>
+    </div>
+
+{% endblock %}

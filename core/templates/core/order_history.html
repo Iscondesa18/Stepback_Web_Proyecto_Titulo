@@ -1,0 +1,111 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">Mis Pedidos</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Principal</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">Mis Pedidos</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center mx-auto mb-5 wow fadeInUp" data-wow-delay="0.1s" style="max-width: 600px;">
+            <p class="d-inline-block bg-secondary text-primary py-1 px-4">Historial</p>
+            <h1 class="text-uppercase">Tus Compras</h1>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-10 wow fadeInUp" data-wow-delay="0.1s">
+                
+                {% for pedido in pedidos %}
+                <div class="card bg-secondary text-light border-dark mb-4 shadow-sm">
+                    
+                    <div class="card-header d-flex justify-content-between align-items-start flex-wrap">
+                        
+                        <div class="me-auto p-2">
+                            <h5 class="card-title text-primary mb-1">Pedido N°: {{ pedido.id }}</h5>
+                            <small class="text-muted">Realizado el: {{ pedido.fecha_pedido|date:"d/m/Y" }}</small>
+                            <span class="badge bg-{% if pedido.estado == 'COMPLETADO' %}success{% elif pedido.estado == 'PAGADO' %}warning{% else %}danger{% endif %} p-1 d-block mt-1">{{ pedido.get_estado_display }}</span>
+                        </div>
+                        
+                        <div class="p-2 text-right">
+                            
+                            {% if pedido.monto_descuento > 0 %}
+                                <small class="text-muted d-block" style="text-decoration: line-through; font-size: 0.85em;">
+                                    Total Base: ${{ pedido.total_base|floatformat:0|intcomma }}
+                                </small>
+                                <h5 class="text-success mb-0">
+                                    Total Final: ${{ pedido.total|floatformat:0|intcomma }}
+                                </h5>
+                                <small class="text-success d-block" style="font-size: 0.85em;">
+                                    ({{ pedido.descuento_aplicado.codigo }} - ${{ pedido.monto_descuento|floatformat:0|intcomma }} dcto.)
+                                </small>
+                            {% else %}
+                                <h5 class="text-primary mb-0">
+                                    Total: ${{ pedido.total|floatformat:0|intcomma }}
+                                </h5>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-2 d-flex align-items-center">
+                            <a href="{% url 'generar_boleta_pdf' pedido.id %}" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-file-pdf me-1"></i> Descargar Boleta
+                            </a>
+                            </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-uppercase mb-3">Productos en este pedido:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover" style="font-size: 0.9em;">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Producto</th>
+                                        <th scope="col" class="text-center">Cantidad</th>
+                                        <th scope="col" class="text-end">Precio Unitario</th>
+                                        <th scope="col" class="text-end">Subtotal</th>
+                                        <th scope="col" class="text-end">Opinar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detalle in pedido.detalles.all %}
+                                    <tr>
+                                        <td>
+                                            <img src="{{ detalle.producto.imagen.url }}" alt="{{ detalle.producto.nombre }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px;" class="me-3">
+                                            {{ detalle.producto.nombre }}
+                                        </td>
+                                        <td class="text-center">{{ detalle.cantidad }}</td>
+                                        <td class="text-end">${{ detalle.precio_unitario|floatformat:0|intcomma }}</td>
+                                        {% widthratio detalle.cantidad 1 detalle.precio_unitario as subtotal %}
+                                        <td class="text-end">${{ subtotal|floatformat:0|intcomma }}</td>
+                                        <td class="text-end">
+                                            <a href="{% url 'product_detail' detalle.producto.id %}#review-section" class="btn btn-outline-light btn-sm" title="Escribe tu opinión">
+                                                <i class="fas fa-comment-alt"></i> Opinar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                    <h3 class="text-muted">Aún no has realizado ninguna compra.</h3>
+                    <a href="{% url 'calzados' %}" class="btn btn-primary mt-3">Ir a la Tienda</a>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'core/administrador/base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Eliminación Descuento - StepBack Admin{% endblock %}
+
+{% block contenido %}
+    
+    <h2><i class="fas fa-trash-alt mr-2 text-danger"></i> Confirmar Eliminación</h2>
+    <hr class="bg-secondary">
+
+    <div class="card bg-secondary shadow">
+        <div class="card-body">
+            <h5 class="card-title text-danger">¿Estás seguro de que quieres eliminar el código {{ descuento.codigo }}?</h5>
+            
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle mr-2"></i> 
+                Si este código ha sido usado en algún pedido, NO podrá ser eliminado.
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-flex justify-content-end">
+                    <a href="{% url 'descuento_list' %}" class="btn btn-outline-light mr-2">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt mr-1"></i> Sí, eliminar permanentemente
+                    </button>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+
+{% endblock %}

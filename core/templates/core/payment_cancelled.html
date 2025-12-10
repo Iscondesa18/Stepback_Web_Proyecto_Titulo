@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block contenido %}
+
+<div class="container-fluid page-header py-5 mb-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container text-center py-5">
+        <h1 class="display-3 text-white text-uppercase mb-3 animated slideInDown">Pago Cancelado</h1>
+        <nav aria-label="breadcrumb animated slideInDown">
+            <ol class="breadcrumb justify-content-center text-uppercase mb-0">
+                <li class="breadcrumb-item"><a class="text-white" href="{% url 'index' %}">Principal</a></li>
+                <li class="breadcrumb-item text-primary active" aria-current="page">Pago Cancelado</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <div class="card bg-secondary text-light border-warning">
+                    <div class="card-body py-5">
+                        <i class="fas fa-times-circle fa-5x text-warning mb-4"></i>
+                        <h2 class="text-uppercase text-warning mb-4">Pago Cancelado</h2>
+                        <p class="lead mb-4">El proceso de pago ha sido cancelado. Tu carrito ha sido restaurado para que puedas intentarlo nuevamente.</p>
+                        
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{% url 'cart' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-shopping-cart me-2"></i> Volver al Carrito
+                            </a>
+                            <a href="{% url 'calzados' %}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-shopping-bag me-2"></i> Seguir Comprando
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

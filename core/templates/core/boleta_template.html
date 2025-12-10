@@ -1,0 +1,162 @@
+{% load static %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedido N°{{ pedido.id }} - StepBack</title>
+    <style>
+        @page {
+            size: a4 portrait;
+            margin: 1cm;
+        }
+        body {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 10pt;
+            color: #333;
+            background-color: #fff;
+        }
+        .container {
+            width: 90%;
+            margin: 0 auto;
+        }
+        
+        .header-table { width: 100%; border-bottom: 2px solid #000; margin-bottom: 20px; }
+        .header-table td { vertical-align: top; }
+        .logo { width: 40%; text-align: right; }
+        .logo img { max-width: 150px; max-height: 70px; }
+        .company-details { width: 60%; }
+        .company-details h1 { margin: 0 0 5px 0; font-size: 24pt; color: #000; }
+        .company-details p { margin: 2px 0; font-size: 9pt; color: #555; }
+        
+        .info-table { width: 100%; margin-bottom: 25px; border-collapse: collapse; }
+        .info-table th, .info-table td { padding: 8px; text-align: left; border: 1px solid #ddd; font-size: 9pt; }
+        .info-table th { background-color: #f2f2f2; width: 25%; }
+        
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table thead th { background-color: #222; color: #fff; padding: 10px 8px; text-align: left; border-bottom: 2px solid #000; font-size: 9pt; text-transform: uppercase; }
+        .items-table tbody td { padding: 10px 8px; border-bottom: 1px solid #ccc; }
+        .items-table .text-right { text-align: right; }
+        .items-table .text-center { text-align: center; }
+
+        /* ESTILO PARA TABLA DE DESGLOSE (REEMPLAZA TOTAL-TABLE) */
+        .summary-table { width: 40%; margin-left: 60%; margin-top: 20px; border-collapse: collapse; font-size: 10pt; }
+        .summary-table td { padding: 5px; text-align: right; }
+        .summary-table .label { font-weight: normal; }
+        .summary-table .amount { font-weight: bold; }
+        .summary-table .total-row td { border-top: 2px solid #000; padding-top: 8px; font-size: 1.2em; }
+        
+        /* --- ESTILOS PARA EL FOOTER --- */
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            text-align: center;
+            font-size: 8pt;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <table class="header-table">
+            <tr>
+                <td class="company-details">
+                    <h1>BOLETA</h1>
+                    <p>Stepback Tienda</p>
+                    <p>Av. Siempre Viva 123, San Rafael</p>
+                    <p>Stepback@gmail.com</p>
+                </td>
+                <td class="logo">
+                    <img src="file://{{ STATIC_ROOT }}/core/img/LogoNavbar.png" alt="Logo StepBack">
+                </td>
+            </tr>
+        </table>
+
+        <table class="info-table">
+             <tr>
+                <th>N° PEDIDO:</th>
+                <td>#{{ pedido.id }}</td>
+                <th>FECHA:</th>
+                <td>{{ pedido.fecha_pedido|date:"d/m/Y" }}</td>
+            </tr>
+            <tr>
+                <th>CLIENTE:</th>
+                <td colspan="3">{{ pedido.cliente.first_name }} {{ pedido.cliente.last_name }} ({{ pedido.cliente.username }})</td>
+            </tr>
+            <tr>
+                <th>DIRECCIÓN ENVÍO:</th>
+                <td colspan="3">{{ pedido.cliente.profile.direccion }}</td>
+            </tr>
+            <tr>
+                <th>EMAIL:</th>
+                <td>{{ pedido.cliente.email }}</td>
+                <th>TELÉFONO:</th>
+                <td>{{ pedido.cliente.profile.telefono }}</td>
+            </tr>
+        </table>
+
+        <div class="items-boleta">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th width="50%">Producto</th>
+                        <th width="15%" class="text-right">Precio Unit.</th>
+                        <th width="15%" class="text-center">Cantidad</th>
+                        <th width="20%" class="text-right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detalle in pedido.detalles.all %}
+                    <tr>
+                        <td>{{ detalle.producto.nombre }}</td>
+                        <td class="text-right">${{ detalle.precio_unitario|floatformat:0|intcomma }}</td>
+                        <td class="text-center">{{ detalle.cantidad }}</td>
+                        {% widthratio detalle.cantidad 1 detalle.precio_unitario as subtotal %}
+                        <td class="text-right">${{ subtotal|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">No hay productos en este pedido.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <table class="summary-table">
+            
+            <tr>
+                <td class="label">Subtotal Base:</td>
+                <td class="amount">${{ total_base|floatformat:0|intcomma }}</td>
+            </tr>
+
+            {% if monto_descuento > 0 %}
+            <tr>
+                <td class="label" style="color: #333;">
+                    Descuento Aplicado 
+                    {% if codigo_descuento_obj %}
+                        ({{ codigo_descuento_obj.codigo }} - {{ codigo_descuento_obj.porcentaje_descuento }}%):
+                    {% endif %}
+                </td>
+                <td class="amount" style="color: #000;">
+                    -${{ monto_descuento|floatformat:0|intcomma }}
+                </td>
+            </tr>
+            {% endif %}
+
+            <tr class="total-row">
+                <td class="label">TOTAL A PAGAR:</td>
+                <td class="amount">${{ pedido.total|floatformat:0|intcomma }}</td>
+            </tr>
+        </table>
+        <div class="footer">
+            <p>Gracias por tu compra en Stepback.</p>
+            <p>Este documento es un comprobante de pedido y no reemplaza a la boleta fiscal.</p>
+            <p>&copy; {% now "Y" %} Stepback. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>
